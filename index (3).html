@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Школьный дневник</title>
+<meta name="theme-color" content="#f3f6fb">
+<meta name="description" content="Расписание и домашние задания для школы">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Дневник">
+<script>try{var __t=localStorage.getItem("dnevnik-theme");if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5b6b86;--accent:#2f5bea;--on-accent:#fff;--line:#d9e1ef;--mark:#ffe66d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--surface:#172036;--ink:#e8edf8;--muted:#93a1bd;--accent:#7c9cff;--on-accent:#0f1626;--line:#2a3856;--mark:#5c5214;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1626;--surface:#172036;--ink:#e8edf8;--muted:#93a1bd;--accent:#7c9cff;--on-accent:#0f1626;--line:#2a3856;--mark:#5c5214;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Onest,system-ui,sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:0 auto;padding:20px 16px}
+h1{font-size:26px;font-weight:800;margin:0 0 16px}
+h1 span{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 4px}
+h2{font-size:16px;font-weight:800;margin:20px 0 8px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+.day{flex:1 0 auto;min-width:48px;padding:10px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font:600 15px Onest,system-ui,sans-serif;cursor:pointer}
+.day[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--mark);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.del{border:0;background:none;color:var(--muted);font:600 14px Onest,system-ui,sans-serif;cursor:pointer;padding:6px}
+.del:hover{color:var(--ink)}
+form,.box{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+input,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:400 16px Onest,system-ui,sans-serif}
+textarea{min-height:80px;resize:vertical}
+.btn{padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);font:600 16px Onest,system-ui,sans-serif;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.empty{color:var(--muted);padding:8px 2px 16px;margin:0}
+.hw{display:block}
+.hw b{display:block;margin-bottom:2px}
+.role{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.role button{flex:1;padding:10px;border:0;border-radius:9px;background:none;color:var(--muted);font:600 15px Onest,system-ui,sans-serif;cursor:pointer}
+.role button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+#who{margin:0 0 16px;font-weight:600}
+#status{margin:0 0 12px;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:600 14px Onest,system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#c-chips{margin-bottom:16px}
+#h-filter{margin-bottom:8px}
+#hd-filter{margin-bottom:16px}
+label{font-weight:600;font-size:14px}
+.who-grid{display:grid;gap:10px}.who-grid .btn{padding:18px;font-size:18px}
+body[data-welcome="1"] main>*:not(#welcome){display:none!important}
+body[data-welcome="1"] nav{display:none}
+.hwimg{width:100%;height:auto;border-radius:8px;margin-top:8px;display:block}
+.tag.old{background:var(--line);color:var(--muted)}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--mark);font-size:12px;font-weight:800}
+.photos{display:grid;gap:12px;margin:0 0 16px}
+.ph{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px}
+.ph img{width:100%;height:auto;border-radius:8px;display:block}
+body[data-role="student"] .t-only,body[data-role="student"] .h-only,
+body[data-role="teacher"] .h-only,body[data-role="head"] .t-only{display:none!important}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;padding:12px 4px;border:0;background:none;color:var(--muted);font:600 14px Onest,system-ui,sans-serif;cursor:pointer;border-radius:10px}
+nav button[aria-selected="true"]{color:var(--accent);background:var(--bg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:400 16px Onest,system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top p{margin:0;flex:1;font-weight:600;overflow-wrap:anywhere}
+.top .btn{padding:8px 14px;font-size:14px}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.tabs button{flex:1;padding:10px;border:0;border-radius:9px;background:none;color:var(--muted);font:600 15px Onest,system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.person{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.person b{overflow-wrap:anywhere}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.code{font:600 18px ui-monospace,monospace;letter-spacing:1px}
+.err{color:#d6455d}
+.day.tdy{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.day{line-height:1.15;text-align:center}
+.month{margin:0 0 8px;font-weight:800;text-transform:capitalize}
+ul,form,.box,.photos,.settings{grid-template-columns:minmax(0,1fr)}
+input[type=file]{padding:9px 10px;font-size:14px}
+.hw+.hw{margin-top:10px}
+.hw>span{display:block}
+.note{margin-top:6px;padding:8px 10px;border-left:3px solid var(--mark);background:var(--bg);border-radius:6px;font-size:14px;white-space:pre-wrap}
+.atts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.att{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+.thumb{border:0;padding:0;background:none;cursor:zoom-in;flex:none;border-radius:8px}
+.thumbs .thumb img{height:110px;width:auto;border-radius:8px;display:block}
+.thumb.one{display:block;width:100%;margin-top:8px}
+.thumb.one img{width:100%;height:auto;border-radius:8px;display:block}
+.settings{display:grid;gap:8px;margin:24px 0 8px}
+.lb{position:fixed;inset:0;z-index:50;background:#050810;overflow:auto;-webkit-overflow-scrolling:touch}
+.lb img{display:block;width:100%;height:100vh;height:100dvh;object-fit:contain;cursor:zoom-in}
+.lb.z img{width:260%;height:auto;object-fit:initial;cursor:zoom-out}
+.lbbar{position:fixed;top:0;left:0;right:0;z-index:51;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;pointer-events:none}
+.lbbar button,.lbbar span{pointer-events:auto;padding:8px 14px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:600 14px Onest,system-ui,sans-serif;backdrop-filter:blur(6px)}
+.lbbar button{cursor:pointer}
+.lbbar span:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+  <section id="cfg" class="box" hidden>
+    <h2>Нужна настройка</h2>
+    <p>В начале скрипта этого файла вставьте адрес проекта и публичный ключ Supabase (SUPABASE_URL и SUPABASE_KEY), потом откройте страницу снова.</p>
+  </section>
+  <p id="status"></p>
+  <section id="auth" hidden></section>
+  <section id="pickc" hidden></section>
+  <section id="app" hidden></section>
+</main>
+<nav id="nav" hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPABASE_URL="https://cgovlassghmvizgvwwcw.supabase.co";
+var SUPABASE_KEY="sb_publishable_5RtTGD3TWuKzpmeR53RSuQ_1uucAqgI";
+
+var DAYS=["Пн","Вт","Ср","Чт","Пт"];
+var ROLES={student:"Ученик",teacher:"Учитель",head:"Завуч"};
+var $=function(id){return document.getElementById(id)};
+var sb=null,me=null;
+var S={classes:[],subjects:[],lessons:[],photos:[],hw:[],assign:[],people:[],invites:[]};
+var nd=new Date().getDay();
+var V={mode:"login",cls:"",tab:"today",day:(nd>=1&&nd<=5)?nd:1,selL:"",selH:"",selD:(nd>=1&&nd<=4)?nd+1:1,selDate:"auto",
+  fSub:"",fCls:"",fText:"",fNote:"",fLink:"",q:"",recovery:false,fDay:0,fSubj:"",showOld:false,armS:false,armK:false,
+  aName:"",aMail:"",aPass:"",aCode:"",asnC:{},asnS:{}};
+
+function h(tag,p,kids){
+  var e=document.createElement(tag);p=p||{};
+  Object.keys(p).forEach(function(k){
+    if(k==="text")e.textContent=p[k];
+    else if(k==="cls")e.className=p[k];
+    else if(k.slice(0,2)==="on")e[k]=p[k];
+    else if(k==="value")e.value=p[k];
+    else e.setAttribute(k,p[k]);
+  });
+  (kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});
+  return e;
+}
+function say(t,bad){var s=$("status");s.textContent=t||"";s.className=bad?"err":""}
+function fail(e){say("Не получилось: "+(e&&e.message?e.message:e),true)}
+function isoDate(d){function p(n){return n<10?"0"+n:""+n}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function dueFor(n){var t=new Date(),d=(n-t.getDay()+7)%7;if(d===0)d=7;t.setDate(t.getDate()+d);return isoDate(t)}
+function fmtDue(s){var p=s.split("-");return p[2]+"."+p[1]}
+function pub(bucket,path){return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl}
+function newId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function genCode(){
+  var a="abcdefghjkmnpqrstuvwxyz23456789",o="",r=new Uint32Array(8);crypto.getRandomValues(r);
+  for(var i=0;i<8;i++)o+=a[r[i]%a.length];return o;
+}
+function clsName(id){for(var i=0;i<S.classes.length;i++)if(S.classes[i].id===id)return S.classes[i].name;return "?"}
+function shrink(file,max,q,cb,bad){
+  var img=new Image(),u=URL.createObjectURL(file);
+  img.onload=function(){
+    var k=Math.min(1,max/Math.max(img.width,img.height));
+    var c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(function(b){b?cb(b):bad()},"image/jpeg",q);
+  };
+  img.onerror=function(){URL.revokeObjectURL(u);bad()};
+  img.src=u;
+}
+function upload(bucket,folder,file,cb,onfail){
+  shrink(file,1600,0.8,function(b){
+    var path=folder+"/"+newId()+".jpg";
+    sb.storage.from(bucket).upload(path,b,{contentType:"image/jpeg"}).then(function(r){
+      if(r.error){fail(r.error);if(onfail)onfail();return}
+      cb(path);
+    });
+  },function(){say("Не удалось обработать это фото. Попробуйте другое.",true);if(onfail)onfail()});
+}
+function uploadPdf(folder,file,cb,onfail){
+  var path=folder+"/"+newId()+".pdf";
+  sb.storage.from("homework").upload(path,file,{contentType:"application/pdf"}).then(function(r){
+    if(r.error){fail(r.error);if(onfail)onfail();return}
+    cb(path);
+  });
+}
+function run(p){return p.then(function(r){if(r&&r.error){fail(r.error);return}return load()})}
+
+/* ---------- тема, установка, просмотр фото ---------- */
+var THEME_LABEL={auto:"Тема: как в телефоне",light:"Тема: светлая",dark:"Тема: тёмная"};
+function getTheme(){try{return localStorage.getItem("dnevnik-theme")||"auto"}catch(e){return "auto"}}
+function applyTheme(){
+  var t=getTheme(),r=document.documentElement;
+  if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");
+  var dark=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0f1626":"#f3f6fb");
+}
+function nextTheme(){
+  var o=["auto","light","dark"],t=o[(o.indexOf(getTheme())+1)%3];
+  try{if(t==="auto")localStorage.removeItem("dnevnik-theme");else localStorage.setItem("dnevnik-theme",t)}catch(e){}
+  applyTheme();return t;
+}
+var installEv=null;
+function fillSettings(el){
+  el.textContent="";
+  el.appendChild(h("button",{type:"button",cls:"btn ghost",text:THEME_LABEL[getTheme()],onclick:function(){this.textContent=THEME_LABEL[nextTheme()]}}));
+  if(installEv)el.appendChild(h("button",{type:"button",cls:"btn ghost",text:"Установить как приложение",onclick:function(){installEv.prompt();installEv=null;fillSettings(el)}}));
+  else if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)el.appendChild(h("p",{cls:"sub",text:"Чтобы установить на iPhone: в Safari нажмите «Поделиться», затем «На экран Домой»."}));
+}
+function settingsBox(){var d=h("div",{cls:"settings",id:"setbox"});fillSettings(d);return d}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEv=e;var b=$("setbox");if(b)fillSettings(b)});
+
+function openLB(urls,start){
+  var idx=start||0,zoom=false;
+  var ov=h("div",{cls:"lb",role:"dialog","aria-label":"Просмотр фото"});
+  var img=h("img",{alt:"Фото"}),cnt=h("span",{});
+  function show(keep){
+    img.src=urls[idx];cnt.textContent=urls.length>1?(idx+1)+" / "+urls.length:"";
+    ov.classList.toggle("z",zoom);
+    if(!keep){ov.scrollTop=0;ov.scrollLeft=0}
+  }
+  function close(){document.removeEventListener("keydown",key);ov.remove();document.body.style.overflow=""}
+  function step(d){idx=(idx+d+urls.length)%urls.length;zoom=false;show()}
+  function key(e){
+    if(e.key==="Escape")close();
+    else if(urls.length>1&&e.key==="ArrowLeft")step(-1);
+    else if(urls.length>1&&e.key==="ArrowRight")step(1);
+  }
+  img.onclick=function(){zoom=!zoom;show(true);if(zoom){ov.scrollLeft=(ov.scrollWidth-ov.clientWidth)/2;ov.scrollTop=(ov.scrollHeight-ov.clientHeight)/2}};
+  var bar=h("div",{cls:"lbbar"},[
+    urls.length>1?h("button",{type:"button",text:"‹ Назад",onclick:function(){step(-1)}}):h("span",{}),
+    cnt,
+    urls.length>1?h("button",{type:"button",text:"Вперёд ›",onclick:function(){step(1)}}):null,
+    h("button",{type:"button",text:"Закрыть",onclick:close})
+  ]);
+  ov.appendChild(img);ov.appendChild(bar);
+  document.body.appendChild(ov);document.body.style.overflow="hidden";
+  document.addEventListener("keydown",key);
+  show();bar.lastChild.focus();
+}
+function normLink(s){
+  s=(s||"").trim();if(!s)return "";
+  if(!/^https?:\/\//i.test(s))s="https://"+s;
+  try{var u=new URL(s);return(/^https?:$/.test(u.protocol)&&u.hostname.indexOf(".")>0&&u.href.length<=500)?u.href:""}catch(e){return ""}
+}
+function hwPhotos(x){var a=(x.photo_paths||[]).slice();if(x.photo_path&&a.indexOf(x.photo_path)<0)a.unshift(x.photo_path);return a}
+function gallery(urls,alt){
+  if(!urls.length)return null;
+  if(urls.length===1)return h("button",{type:"button",cls:"thumb one","aria-label":"Открыть фото",onclick:function(){openLB(urls,0)}},[h("img",{src:urls[0],alt:alt,loading:"lazy"})]);
+  return h("div",{cls:"thumbs"},urls.map(function(u,i){
+    return h("button",{type:"button",cls:"thumb","aria-label":"Открыть фото "+(i+1)+" из "+urls.length,onclick:function(){openLB(urls,i)}},[h("img",{src:u,alt:alt,loading:"lazy"})]);
+  }));
+}
+function hwContent(x,today,compact){
+  var g=h("div",{cls:"hw"},[]);
+  if(!compact){
+    var b=h("b",{text:x.subject},[]);
+    if(x.day)b.appendChild(h("span",{cls:"tag",text:"на "+DAYS[x.day-1]+(x.due?", "+fmtDue(x.due):"")}));
+    if(x.due&&x.due<today)b.appendChild(h("span",{cls:"tag old",text:"прошло"}));
+    g.appendChild(b);
+  }
+  g.appendChild(h("span",{text:x.body}));
+  if(x.note)g.appendChild(h("span",{cls:"note",text:x.note}));
+  var ex=h("div",{cls:"atts"},[]);
+  if(x.link&&/^https?:\/\//i.test(x.link)){
+    var host=x.link;try{host=new URL(x.link).hostname}catch(e){}
+    ex.appendChild(h("a",{cls:"att",href:x.link,target:"_blank",rel:"noopener noreferrer",text:"Ссылка: "+host}));
+  }
+  if(x.file_path)ex.appendChild(h("a",{cls:"att",href:pub("homework",x.file_path),target:"_blank",rel:"noopener",text:"PDF: "+(x.file_name||"файл")}));
+  if(ex.children.length)g.appendChild(ex);
+  var gl=gallery(hwPhotos(x).map(function(p){return pub("homework",p)}),"Фото задания");
+  if(gl)g.appendChild(gl);
+  return g;
+}
+function delHw(x){
+  var del=hwPhotos(x);if(x.file_path)del.push(x.file_path);
+  if(del.length)sb.storage.from("homework").remove(del);
+  run(sb.from("homework").delete().eq("id",x.id));
+}
+var HF={
+  photos:h("input",{type:"file",accept:"image/*",multiple:"","aria-label":"Фото задания"}),
+  pdf:h("input",{type:"file",accept:"application/pdf,.pdf","aria-label":"PDF-файл"})
+};
+
+/* ---------- вход ---------- */
+function showOnly(id){["cfg","auth","pickc","app"].forEach(function(x){$(x).hidden=x!==id});$("nav").hidden=id!=="app"}
+function renderAuth(){
+  showOnly("auth");var a=$("auth");a.textContent="";
+  var reg=V.mode==="register",rst=V.mode==="reset";
+  a.appendChild(h("h1",{},[h("span",{text:"Школьный дневник"})]));
+  if(rst){
+    a.appendChild(h("p",{cls:"sub",style:"margin-bottom:12px",text:"Введите почту, с которой вы регистрировались. Мы пришлём ссылку, по ней можно задать новый пароль."}));
+    var fr=h("form",{},[
+      h("input",{type:"email",placeholder:"Почта",autocomplete:"username",required:"",value:V.aMail,oninput:function(){V.aMail=this.value}}),
+      h("button",{cls:"btn",text:"Отправить ссылку"}),
+      h("button",{type:"button",cls:"btn ghost",text:"Назад ко входу",onclick:function(){V.mode="login";say("");renderAuth()}})
+    ]);
+    fr.onsubmit=function(e){e.preventDefault();doReset()};
+    a.appendChild(fr);a.appendChild(settingsBox());return;
+  }
+  a.appendChild(h("div",{cls:"tabs"},[
+    h("button",{type:"button","aria-pressed":String(!reg),text:"Вход",onclick:function(){V.mode="login";say("");renderAuth()}}),
+    h("button",{type:"button","aria-pressed":String(reg),text:"Регистрация",onclick:function(){V.mode="register";say("");renderAuth()}})
+  ]));
+  var f=h("form",{},[]);
+  if(reg)f.appendChild(h("input",{placeholder:"Имя и фамилия",maxlength:"60",required:"",value:V.aName,oninput:function(){V.aName=this.value}}));
+  f.appendChild(h("input",{type:"email",placeholder:"Почта",autocomplete:"username",required:"",value:V.aMail,oninput:function(){V.aMail=this.value}}));
+  f.appendChild(h("input",{type:"password",placeholder:reg?"Придумайте пароль (минимум 6 символов)":"Пароль",autocomplete:reg?"new-password":"current-password",required:"",minlength:"6",value:V.aPass,oninput:function(){V.aPass=this.value}}));
+  if(reg)f.appendChild(h("input",{placeholder:"Код приглашения (только для учителей и завучей)",maxlength:"30",value:V.aCode,oninput:function(){V.aCode=this.value}}));
+  f.appendChild(h("button",{cls:"btn",text:reg?"Зарегистрироваться":"Войти"}));
+  f.onsubmit=function(e){e.preventDefault();reg?doRegister():doLogin()};
+  a.appendChild(f);
+  if(!reg)a.appendChild(h("button",{type:"button",cls:"btn ghost",style:"width:100%",text:"Забыли пароль?",onclick:function(){V.mode="reset";say("");renderAuth()}}));
+  a.appendChild(settingsBox());
+}
+function doReset(){
+  say("");
+  var em=V.aMail.trim();if(!em)return say("Введите почту.",true);
+  sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(function(r){
+    if(r.error)return fail(r.error);
+    say("Если такая почта зарегистрирована, мы отправили на неё ссылку. Проверьте и папку «Спам».");
+  });
+}
+function renderNewPass(){
+  showOnly("auth");var a=$("auth");a.textContent="";
+  a.appendChild(h("h1",{},[h("span",{text:"Новый пароль"})]));
+  var inp=h("input",{type:"password",placeholder:"Новый пароль (минимум 6 символов)",autocomplete:"new-password",required:"",minlength:"6"});
+  var f=h("form",{},[inp,h("button",{cls:"btn",text:"Сохранить пароль"}),
+    h("button",{type:"button",cls:"btn ghost",text:"Отмена",onclick:function(){V.recovery=false;logout()}})]);
+  f.onsubmit=function(e){
+    e.preventDefault();
+    sb.auth.updateUser({password:inp.value}).then(function(r){
+      if(r.error)return fail(r.error);
+      V.recovery=false;try{history.replaceState(null,"",location.pathname)}catch(x){}
+      init();say("Пароль изменён.");
+    });
+  };
+  a.appendChild(f);
+}
+function doLogin(){
+  say("");
+  sb.auth.signInWithPassword({email:V.aMail.trim(),password:V.aPass}).then(function(r){
+    if(r.error)return say("Не удалось войти: неверная почта или пароль.",true);
+    V.aPass="";init();
+  });
+}
+function doRegister(){
+  say("");
+  sb.auth.signUp({email:V.aMail.trim(),password:V.aPass,options:{data:{name:V.aName.trim()}}}).then(function(r){
+    if(r.error)return fail(r.error);
+    if(!r.data.session){V.mode="login";renderAuth();say("Мы отправили письмо. Подтвердите почту и войдите.");return}
+    var code=V.aCode.trim();
+    var next=function(){V.aPass="";V.aCode="";init()};
+    if(!code)return next();
+    sb.rpc("redeem_invite",{p_code:code}).then(function(x){
+      if(x.error)say("Код приглашения не подошёл, вы вошли как ученик. Попросите завуча выдать новый код.",true);
+      next();
+    });
+  });
+}
+function logout(){sb.auth.signOut().then(function(){me=null;V.cls="";init()})}
+
+function renderPickClass(){
+  showOnly("pickc");var a=$("pickc");a.textContent="";
+  a.appendChild(h("h1",{},[h("span",{text:"Ваш класс"})]));
+  a.appendChild(h("p",{cls:"sub",text:"Выберите класс. Менять его потом сможет только завуч."}));
+  if(!S.classes.length)a.appendChild(h("p",{cls:"empty",text:"Завуч ещё не добавил классы. Зайдите позже."}));
+  a.appendChild(h("div",{cls:"chips",style:"margin:12px 0"},S.classes.map(function(c){
+    return h("button",{type:"button",cls:"chip",text:c.name,onclick:function(){
+      sb.rpc("set_my_class",{c:c.id}).then(function(r){if(r.error)return fail(r.error);init()});
+    }});
+  })));
+  a.appendChild(h("button",{cls:"btn ghost",text:"Выйти",onclick:logout}));
+}
+
+/* ---------- загрузка данных ---------- */
+function q(t,o){var x=sb.from(t).select("*");if(o)x=x.order(o);return x}
+function load(){
+  var jobs=[q("classes","name"),q("subjects","name"),q("lessons","pos"),q("schedule_photos","created_at"),q("homework","due"),q("teacher_assignments")];
+  if(me.role==="head"){jobs.push(q("profiles","created_at"));jobs.push(q("invites","created_at"))}
+  return Promise.all(jobs).then(function(rs){
+    for(var i=0;i<rs.length;i++)if(rs[i].error)return fail(rs[i].error);
+    S.classes=rs[0].data;S.subjects=rs[1].data;S.lessons=rs[2].data;S.photos=rs[3].data;S.hw=rs[4].data;S.assign=rs[5].data;
+    if(me.role==="head"){S.people=rs[6].data;S.invites=rs[7].data}
+    render();
+  });
+}
+function init(){
+  say("");
+  sb.auth.getSession().then(function(r){
+    var sess=r.data.session;
+    if(V.recovery){
+      if(sess)return renderNewPass();
+      V.recovery=false;say("Ссылка для смены пароля устарела. Запросите новую.",true);return renderAuth();
+    }
+    if(!sess){me=null;return renderAuth()}
+    var uid=sess.user.id;
+    sb.from("profiles").select("*").eq("id",uid).single().then(function(p){
+      if(p.error||!p.data){say("Профиль не найден. Выйдите и войдите снова.",true);return renderAuth()}
+      me=p.data;
+      if(me.role==="student"&&!me.class_id){
+        return q("classes","name").then(function(c){S.classes=c.data||[];renderPickClass()});
+      }
+      load();
+    });
+  });
+}
+
+/* ---------- основной экран ---------- */
+function visibleClasses(){
+  if(me.role==="head")return S.classes;
+  if(me.role==="teacher"){var ids={};S.assign.forEach(function(a){ids[a.class_id]=1});return S.classes.filter(function(c){return ids[c.id]})}
+  return S.classes.filter(function(c){return c.id===me.class_id});
+}
+function subjectsFor(c){
+  if(me.role==="head")return S.subjects.map(function(s){return s.name});
+  var seen={},out=[];
+  S.assign.forEach(function(a){if(a.class_id===c&&!seen[a.subject]){seen[a.subject]=1;out.push(a.subject)}});
+  return out;
+}
+function chipRow(items,sel,onPick,label){
+  return h("div",{cls:"chips"},items.map(function(n){
+    return h("button",{type:"button",cls:"chip","aria-pressed":String(n===sel),text:label?label(n):n,onclick:function(){onPick(n)}});
+  }));
+}
+function weekMonday(){
+  var t=new Date(),wd=t.getDay(),k=wd===0?1:(wd===6?2:1-wd);
+  return new Date(t.getFullYear(),t.getMonth(),t.getDate()+k);
+}
+function dayDate(n,mode){
+  if(mode==="due"){var p=dueFor(n).split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+  var m=weekMonday();return new Date(m.getFullYear(),m.getMonth(),m.getDate()+n-1);
+}
+function dayRow(sel,withAll,onPick,mode){
+  var items=withAll?[0,1,2,3,4,5]:[1,2,3,4,5];
+  return h("div",{cls:"chips"},items.map(function(n){
+    return h("button",{type:"button",cls:"chip","aria-pressed":String(n===sel),text:n?DAYS[n-1]+" "+dayDate(n,mode).getDate():"Все дни",onclick:function(){onPick(n)}});
+  }));
+}
+var MON=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+function parseIso(x){var p=x.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function dueOptions(){
+  var out=[],t=new Date();
+  for(var i=1;i<=14;i++){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);if(d.getDay()>=1&&d.getDay()<=5)out.push(isoDate(d))}
+  return out;
+}
+function hasLesson(c,sub,iso){var wd=parseIso(iso).getDay();return S.lessons.some(function(l){return l.class_id===c&&l.subject===sub&&l.day===wd})}
+function nextLessonDate(c,sub){var o=dueOptions();for(var i=0;i<o.length;i++)if(hasLesson(c,sub,o[i]))return o[i];return ""}
+function dueLabel(x){var d=parseIso(x);return DAYS[d.getDay()-1]+" "+d.getDate()+" "+MON[d.getMonth()]}
+function monthLabel(){
+  var a=dayDate(1),b=dayDate(5);
+  function m(d){return d.toLocaleDateString("ru-RU",{month:"long"})}
+  return a.getMonth()===b.getMonth()?m(a)+" "+a.getFullYear():m(a)+" — "+m(b)+" "+b.getFullYear();
+}
+function render(){
+  if(!me)return;
+  showOnly("app");var app=$("app");app.textContent="";
+  var vc=visibleClasses();
+  if(vc.length&&!vc.some(function(c){return c.id===V.cls}))V.cls=vc[0].id;
+  if(me.role!=="head"&&V.tab==="people")V.tab="sched";
+
+  app.appendChild(h("div",{cls:"top"},[
+    h("p",{text:(me.name||me.email)+" · "+ROLES[me.role]}),
+    h("button",{cls:"btn ghost",text:"Выйти",onclick:logout})
+  ]));
+  if(vc.length>1||me.role==="head")app.appendChild(h("div",{cls:"chips",style:"margin-bottom:16px",id:"c-chips"},vc.map(function(c){
+    return h("button",{type:"button",cls:"chip","aria-pressed":String(c.id===V.cls),text:c.name,onclick:function(){V.cls=c.id;V.armK=false;render()}});
+  })));
+  if(!vc.length){
+    app.appendChild(h("p",{cls:"empty",text:me.role==="teacher"?"Завуч ещё не назначил вам предметы и классы.":"Классов пока нет."}));
+    if(me.role!=="head"){renderNav();return}
+  }
+  if(V.tab==="today")app.appendChild(viewToday());
+  else if(V.tab==="sched")app.appendChild(viewSched());
+  else if(V.tab==="hw")app.appendChild(viewHw());
+  else app.appendChild(viewPeople());
+  app.appendChild(settingsBox());
+  renderNav();
+}
+function renderNav(){
+  var n=$("nav");n.textContent="";
+  var tabs=[["today","Главная"],["sched","Расписание"],["hw","Домашка"]];
+  if(me.role==="head")tabs.push(["people","Люди"]);
+  tabs.forEach(function(t){
+    n.appendChild(h("button",{type:"button","aria-selected":String(V.tab===t[0]),text:t[1],onclick:function(){V.tab=t[0];render();window.scrollTo(0,0)}}));
+  });
+}
+
+function viewSched(){
+  var box=h("section",{});
+  box.appendChild(h("h1",{},[h("span",{text:"Расписание"})]));
+  var head=me.role==="head",c=V.cls;
+  var ph=h("div",{cls:"photos"},[]);
+  var cps=S.photos.filter(function(p){return p.class_id===c});
+  var purls=cps.map(function(p){return pub("schedule",p.path)});
+  cps.forEach(function(p,pi){
+    var url=purls[pi];
+    ph.appendChild(h("div",{cls:"ph"},[
+      h("button",{type:"button",cls:"thumb one",style:"margin-top:0","aria-label":"Открыть фото расписания",onclick:function(){openLB(purls,pi)}},[h("img",{src:url,alt:"Фото расписания",loading:"lazy"})]),
+      head?h("button",{type:"button",cls:"del",text:"Удалить фото",onclick:function(){
+        sb.storage.from("schedule").remove([p.path]);
+        run(sb.from("schedule_photos").delete().eq("id",p.id));
+      }}):null
+    ]));
+  });
+  box.appendChild(ph);
+  box.appendChild(h("p",{cls:"month",text:monthLabel()}));
+  var tIso=isoDate(new Date());
+  box.appendChild(h("div",{cls:"days"},DAYS.map(function(n,i){
+    var dd=dayDate(i+1);
+    return h("button",{type:"button",cls:"day"+(isoDate(dd)===tIso?" tdy":""),"aria-pressed":String(i+1===V.day),"aria-label":DAYFULL[i]+", "+dd.getDate()+" "+dd.toLocaleDateString("ru-RU",{month:"long"}),onclick:function(){V.day=i+1;render()}},[
+      h("span",{text:n,style:"display:block;font-size:12px;font-weight:600;opacity:.8"}),
+      h("span",{text:String(dd.getDate()),style:"display:block;font-size:20px;font-weight:800"})
+    ]);
+  })));
+  var ls=S.lessons.filter(function(l){return l.class_id===c&&l.day===V.day}).sort(function(a,b){return a.pos-b.pos});
+  var ul=h("ul",{},[]);
+  if(!ls.length)ul.appendChild(h("p",{cls:"empty",text:head?"На этот день уроков нет. Добавьте первый ниже или загрузите фото.":"На этот день уроков нет."}));
+  ls.forEach(function(l,i){
+    ul.appendChild(h("li",{},[
+      h("div",{cls:"num",text:String(i+1)}),h("div",{cls:"grow",text:l.subject}),
+      head?h("button",{type:"button",cls:"del",text:"Удалить",onclick:function(){run(sb.from("lessons").delete().eq("id",l.id))}}):null
+    ]));
+  });
+  box.appendChild(ul);
+  if(!head)return box;
+
+  var names=S.subjects.map(function(s){return s.name});
+  if(names.indexOf(V.selL)<0)V.selL=names[0]||"";
+  var f1=h("form",{},[chipRow(names,V.selL,function(n){V.selL=n;V.armS=false;render()}),h("button",{cls:"btn",text:"Добавить урок"})]);
+  f1.onsubmit=function(e){e.preventDefault();if(!V.selL)return;
+    run(sb.from("lessons").insert({class_id:c,day:V.day,pos:ls.length+1,subject:V.selL}))};
+  box.appendChild(f1);
+
+  box.appendChild(h("div",{cls:"box"},[
+    h("label",{text:"Фото расписания для этого класса"}),
+    h("input",{type:"file",accept:"image/*",onchange:function(){
+      var f=this.files&&this.files[0];if(!f)return;say("Загружаю фото…");
+      upload("schedule",c,f,function(path){say("");run(sb.from("schedule_photos").insert({class_id:c,path:path}))});
+    }})
+  ]));
+
+  var used=S.lessons.some(function(l){return l.subject===V.selL})||S.hw.some(function(x){return x.subject===V.selL});
+  var f2=h("form",{},[
+    h("input",{placeholder:"Нет нужного предмета? Впишите его",maxlength:"40",value:V.fSub,oninput:function(){V.fSub=this.value}}),
+    h("button",{cls:"btn",text:"Добавить предмет в список"}),
+    h("button",{type:"button",cls:"btn ghost",text:V.armS?"Точно удалить «"+V.selL+"»? Нажмите ещё раз":"Удалить предмет «"+V.selL+"» из списка",onclick:function(){
+      if(!V.selL)return;
+      if(used)return say("Нельзя удалить «"+V.selL+"»: есть уроки или задания по этому предмету.",true);
+      if(!V.armS){V.armS=true;render();return}
+      V.armS=false;run(sb.from("subjects").delete().eq("name",V.selL));
+    }})
+  ]);
+  f2.onsubmit=function(e){e.preventDefault();var n=V.fSub.trim();if(!n)return;V.fSub="";V.selL=n;
+    run(sb.from("subjects").upsert({name:n}))};
+  box.appendChild(f2);
+
+  var f3=h("form",{},[
+    h("input",{placeholder:"Новый класс, например 9Б",maxlength:"10",value:V.fCls,oninput:function(){V.fCls=this.value}}),
+    h("button",{cls:"btn",text:"Добавить класс"}),
+    h("button",{type:"button",cls:"btn ghost",text:V.armK?"Точно удалить класс «"+clsName(c)+"» со всем расписанием и домашкой? Нажмите ещё раз":"Удалить класс «"+clsName(c)+"»",onclick:function(){
+      if(!V.armK){V.armK=true;render();return}
+      V.armK=false;run(sb.from("classes").delete().eq("id",c));
+    }})
+  ]);
+  f3.onsubmit=function(e){e.preventDefault();var n=V.fCls.trim();if(!n)return;V.fCls="";
+    run(sb.from("classes").insert({name:n}))};
+  box.appendChild(f3);
+  return box;
+}
+
+var DAYFULL=["Понедельник","Вторник","Среда","Четверг","Пятница"];
+function nextSchool(){var d=new Date();d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return d}
+function byPos(a,b){return a.pos-b.pos}
+
+function dayBlock(box,title,d,c,today,mine){
+  var iso=isoDate(d),wd=d.getDay();
+  var due=mine.filter(function(x){return x.due===iso});
+  var mySubs=subjectsFor(c),teacher=me.role==="teacher";
+  box.appendChild(h("h2",{text:title+": "+DAYFULL[wd-1]+", "+fmtDue(iso)}));
+  var ls=S.lessons.filter(function(l){return l.class_id===c&&l.day===wd}).sort(byPos);
+  var usedSub={},ul=h("ul",{},[]);
+  if(!ls.length)ul.appendChild(h("p",{cls:"empty",text:"Расписание на этот день ещё не заполнено."}));
+  ls.forEach(function(l,i){
+    var g=h("div",{cls:"grow"},[h("b",{text:l.subject})]);
+    if(!usedSub[l.subject]){
+      usedSub[l.subject]=1;
+      var mm=due.filter(function(x){return x.subject===l.subject});
+      mm.forEach(function(x){g.appendChild(hwContent(x,today,true))});
+      if(!mm.length&&(!teacher||mySubs.indexOf(l.subject)>=0))g.appendChild(h("p",{cls:"sub",text:"Задания нет"}));
+    }
+    ul.appendChild(h("li",{style:"align-items:flex-start"},[h("div",{cls:"num",text:String(i+1)}),g]));
+  });
+  box.appendChild(ul);
+  var rest=due.filter(function(x){return !usedSub[x.subject]});
+  if(rest.length){
+    box.appendChild(h("p",{cls:"sub",style:"margin:0 0 6px",text:"Задания по предметам, которых нет в расписании этого дня:"}));
+    box.appendChild(h("ul",{},rest.map(function(x){return h("li",{},[h("div",{cls:"grow"},[hwContent(x,today,false)])])})));
+  }
+}
+function viewToday(){
+  var box=h("section",{});
+  box.appendChild(h("h1",{},[h("span",{text:"Сегодня и завтра"})]));
+  var c=V.cls,now=new Date(),today=isoDate(now),nx=nextSchool();
+  var mine=S.hw.filter(function(x){return x.class_id===c});
+  var isTomorrow=isoDate(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1))===isoDate(nx);
+  if(now.getDay()>=1&&now.getDay()<=5)dayBlock(box,"Сегодня",now,c,today,mine);
+  dayBlock(box,isTomorrow?"Завтра":"Ближайший учебный день",nx,c,today,mine);
+  box.appendChild(h("p",{cls:"sub",text:"Остальные задания смотрите на вкладке «Домашка»."}));
+  return box;
+}
+
+function viewHw(){
+  var box=h("section",{});
+  box.appendChild(h("h1",{},[h("span",{text:"Домашка"})]));
+  var c=V.cls,today=isoDate(new Date()),canAdd=me.role==="teacher"||me.role==="head";
+  var all=S.hw.filter(function(x){return x.class_id===c});
+  var subs=subjectsFor(c);
+  var filterSubs=me.role==="student"?S.subjects.map(function(s){return s.name}):subs;
+  if(V.fSubj&&filterSubs.indexOf(V.fSubj)<0)V.fSubj="";
+  box.appendChild(h("input",{type:"search",placeholder:"Поиск по заданиям",maxlength:"60","aria-label":"Поиск по заданиям",style:"margin-bottom:12px",value:V.q,oninput:function(){V.q=this.value;fill()}}));
+  box.appendChild(h("div",{style:"margin-bottom:8px"},[chipRow([""].concat(filterSubs),V.fSubj,function(n){V.fSubj=n;render()},function(n){return n||"Все"})]));
+  box.appendChild(h("div",{style:"margin-bottom:16px"},[dayRow(V.fDay,true,function(n){V.fDay=n;render()},"week")]));
+  var hasOld=all.some(function(x){return x.due&&x.due<today});
+  if(hasOld)box.appendChild(h("button",{type:"button",cls:"btn ghost",style:"margin-bottom:12px",text:V.showOld?"Скрыть прошедшие задания":"Показать прошедшие задания",onclick:function(){V.showOld=!V.showOld;render()}}));
+  var ul=h("ul",{},[]);
+  function fill(){
+    ul.textContent="";
+    var qq=V.q.trim().toLowerCase();
+    var items=all.filter(function(x){
+      if(V.fSubj&&x.subject!==V.fSubj)return false;
+      if(V.fDay&&x.day!==V.fDay)return false;
+      if(!qq&&x.due&&x.due<today&&!V.showOld)return false;
+      if(qq&&(x.subject+" "+x.body+" "+(x.note||"")).toLowerCase().indexOf(qq)<0)return false;
+      return true;
+    }).sort(function(a,b){return (a.due||"9999").localeCompare(b.due||"9999")});
+    if(!items.length)ul.appendChild(h("p",{cls:"empty",text:qq?"Ничего не найдено. Поиск идёт и по прошедшим заданиям.":(all.length?"По выбранным предмету и дню заданий нет.":(canAdd?"Заданий пока нет.":"Учитель ещё не добавил задания."))}));
+    items.forEach(function(x){
+      ul.appendChild(h("li",{},[
+        h("div",{cls:"grow"},[hwContent(x,today,false)]),
+        canAdd?h("button",{type:"button",cls:"del",text:"Удалить",onclick:function(){delHw(x)}}):null
+      ]));
+    });
+  }
+  fill();
+  box.appendChild(ul);
+  if(!canAdd)return box;
+  if(!subs.length){box.appendChild(h("p",{cls:"empty",text:"В этом классе у вас нет предметов."}));return box}
+  if(subs.indexOf(V.selH)<0)V.selH=subs[0];
+  var nl=nextLessonDate(c,V.selH);
+  var f=h("form",{},[
+    h("h2",{text:"Новое задание",style:"margin:0"}),
+    h("label",{text:"Предмет"}),chipRow(subs,V.selH,function(n){V.selH=n;render()}),
+    nl?h("p",{cls:"sub",style:"margin:0",text:"Задание появится у учеников к ближайшему уроку: "+dueLabel(nl)+"."}):
+       h("p",{cls:"sub err",style:"margin:0",text:"В расписании этого класса нет уроков «"+V.selH+"». Попросите завуча добавить урок, и тогда можно будет задать."}),
+    h("textarea",{placeholder:"Что задали",maxlength:"500",required:"",value:V.fText,oninput:function(){V.fText=this.value}}),
+    h("textarea",{placeholder:"Комментарий или критерии оценивания (необязательно)",maxlength:"1000",value:V.fNote,oninput:function(){V.fNote=this.value}}),
+    h("input",{placeholder:"Ссылка на материал (необязательно)",maxlength:"500",inputmode:"url",autocapitalize:"off",value:V.fLink,oninput:function(){V.fLink=this.value}}),
+    h("label",{text:"Фото задания (необязательно, до 6 штук)"}),HF.photos,
+    h("label",{text:"PDF-файл (необязательно, до 10 МБ)"}),HF.pdf,
+    h("button",{cls:"btn",text:"Добавить задание"})
+  ]);
+  f.onsubmit=function(e){
+    e.preventDefault();
+    var t=V.fText.trim();if(!t)return;
+    var files=Array.prototype.slice.call(HF.photos.files||[]);
+    if(files.length>6)return say("Выберите не больше 6 фото.",true);
+    var pdf=HF.pdf.files&&HF.pdf.files[0];
+    if(pdf&&pdf.size>10*1024*1024)return say("PDF больше 10 МБ. Выберите файл поменьше.",true);
+    var link=normLink(V.fLink);
+    if(V.fLink.trim()&&!link)return say("Ссылка выглядит неправильно. Пример: example.com/page",true);
+    var btn=f.querySelector(".btn:last-child");btn.disabled=true;
+    var paths=[],filePath=null,cls=c,sub=V.selH,dt=nextLessonDate(c,V.selH);
+    if(!dt){btn.disabled=false;return say("В расписании нет уроков «"+sub+"». Попросите завуча добавить урок.",true)}
+    var day=parseIso(dt).getDay();
+    function stop(){btn.disabled=false}
+    function finish(){
+      say("");
+      sb.from("homework").insert({class_id:cls,subject:sub,body:t,day:day,due:dt,
+        photo_paths:paths,note:V.fNote.trim()||null,link:link||null,file_path:filePath,file_name:filePath?pdf.name.slice(0,120):null}).then(function(r){
+        if(r.error){stop();return fail(r.error)}
+        V.fText="";V.fNote="";V.fLink="";HF.photos.value="";HF.pdf.value="";
+        return load();
+      });
+    }
+    function sendPdf(){
+      if(!pdf)return finish();
+      say("Загружаю PDF…");
+      uploadPdf(cls,pdf,function(p){filePath=p;finish()},stop);
+    }
+    function sendPhoto(i){
+      if(i>=files.length)return sendPdf();
+      say("Загружаю фото "+(i+1)+" из "+files.length+"…");
+      upload("homework",cls,files[i],function(p){paths.push(p);sendPhoto(i+1)},stop);
+    }
+    sendPhoto(0);
+  };
+  box.appendChild(f);
+  return box;
+}
+
+function viewPeople(){
+  var box=h("section",{});
+  box.appendChild(h("h1",{},[h("span",{text:"Люди"})]));
+  box.appendChild(h("h2",{text:"Коды приглашения"}));
+  box.appendChild(h("p",{cls:"sub",style:"margin-bottom:8px",text:"Код одноразовый. Выдавайте его учителю лично, он вводит его при регистрации."}));
+  box.appendChild(h("div",{cls:"row2",style:"margin-bottom:12px"},[
+    h("button",{type:"button",cls:"btn",text:"Код учителя",onclick:function(){run(sb.from("invites").insert({code:genCode(),role:"teacher"}))}}),
+    h("button",{type:"button",cls:"btn ghost",text:"Код завуча",onclick:function(){run(sb.from("invites").insert({code:genCode(),role:"head"}))}})
+  ]));
+  var iv=h("ul",{},[]);
+  S.invites.filter(function(i){return !i.used_by}).forEach(function(i){
+    iv.appendChild(h("li",{},[h("div",{cls:"grow"},[h("div",{cls:"code",text:i.code}),h("p",{cls:"sub",text:ROLES[i.role]})]),
+      h("button",{type:"button",cls:"del",text:"Удалить",onclick:function(){run(sb.from("invites").delete().eq("code",i.code))}})]));
+  });
+  if(!iv.children.length)iv.appendChild(h("p",{cls:"empty",text:"Неиспользованных кодов нет."}));
+  box.appendChild(iv);
+
+  box.appendChild(h("h2",{text:"Пользователи"}));
+  S.people.forEach(function(p){
+    var roleSel=h("select",{onchange:function(){run(sb.from("profiles").update({role:this.value}).eq("id",p.id))}},
+      Object.keys(ROLES).map(function(r){var o=h("option",{value:r,text:ROLES[r]});if(r===p.role)o.selected=true;return o}));
+    var card=h("div",{cls:"person"},[h("b",{text:(p.name||"Без имени")+" · "+p.email}),roleSel]);
+    if(p.role==="student"){
+      var clsSel=h("select",{onchange:function(){run(sb.from("profiles").update({class_id:this.value||null}).eq("id",p.id))}},
+        [h("option",{value:"",text:"Класс не выбран"})].concat(S.classes.map(function(c){var o=h("option",{value:c.id,text:c.name});if(c.id===p.class_id)o.selected=true;return o})));
+      card.appendChild(clsSel);
+    }
+    if(p.role==="teacher"){
+      var mine=S.assign.filter(function(a){return a.teacher_id===p.id});
+      card.appendChild(h("div",{cls:"chips"},mine.map(function(a){
+        return h("button",{type:"button",cls:"chip",text:clsName(a.class_id)+" · "+a.subject+" ✕",onclick:function(){
+          run(sb.from("teacher_assignments").delete().eq("teacher_id",p.id).eq("class_id",a.class_id).eq("subject",a.subject));
+        }});
+      })));
+      if(!mine.length)card.appendChild(h("p",{cls:"sub",text:"Предметов и классов пока нет."}));
+      var cs=h("select",{onchange:function(){V.asnC[p.id]=this.value}},S.classes.map(function(c){var o=h("option",{value:c.id,text:c.name});if(c.id===V.asnC[p.id])o.selected=true;return o}));
+      var ss=h("select",{onchange:function(){V.asnS[p.id]=this.value}},S.subjects.map(function(s){var o=h("option",{value:s.name,text:s.name});if(s.name===V.asnS[p.id])o.selected=true;return o}));
+      card.appendChild(h("div",{cls:"row2"},[cs,ss]));
+      card.appendChild(h("button",{type:"button",cls:"btn ghost",text:"Назначить предмет и класс",onclick:function(){
+        var cv=cs.value,sv=ss.value;if(!cv||!sv)return;
+        run(sb.from("teacher_assignments").upsert({teacher_id:p.id,class_id:cv,subject:sv}));
+      }}));
+    }
+    box.appendChild(card);
+    box.appendChild(h("div",{style:"height:8px"}));
+  });
+  return box;
+}
+
+/* ---------- запуск ---------- */
+applyTheme();
+if(SUPABASE_URL.indexOf("PASTE")===0){showOnly("cfg")}
+else if(!window.supabase){say("Не загрузилась библиотека. Проверьте интернет и обновите страницу.",true)}
+else{
+  var hashMsg="";
+  if(/type=recovery/.test(location.hash))V.recovery=true;
+  else if(/error_code=/.test(location.hash))hashMsg="Ссылка недействительна или устарела. Запросите новую на экране входа.";
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"){V.recovery=true;renderNewPass()}});
+  init();
+  if(hashMsg)say(hashMsg,true);
+}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+}
+</script>
+</body>
+</html>
